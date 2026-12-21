@@ -14,6 +14,36 @@ uplink to [olivaw-hub](https://github.com/Project-Olivaw/olivaw-hub).
 Pure Rust, `no_std`, [esp-hal](https://github.com/esp-rs/esp-hal) + Embassy + [TrouBLE](https://github.com/embassy-rs/trouble).
 Part of [Project Olivaw](https://github.com/Project-Olivaw).
 
+## How it works
+
+![Fig 1: phone to wheel](docs/figures/img/fig-drive.png)
+
+**Drive.** The app sends a `"<left>,<right>"` frame about 20 times a second over BLE. Every 20 ms the
+drive task runs the newest one through `olivaw-drive`: the 500 ms watchdog, the E-stop latch, the
+duty cap (550 per-mille, so the 6 V TT motors see about 5 V on average from a 3S pack) and the slew
+limit (60 per-mille per tick). GPIO 16/17 set the direction on the L298N's IN1/IN2 and GPIO 22 the
+1 kHz PWM duty on ENA (the left motor: 18/19 and 23). When the frames stop for 500 ms the target
+drops to zero and the motors coast; the E-stop brakes at once.
+
+![Fig 2: one pack, two rails](docs/figures/img/fig-power.png)
+
+**Power.** The 3S pack goes through the switch to the motor rail (1000 uF, then the L298N) and to a
+5 V buck that feeds the ESP32's VIN, the L298N's logic (5V-EN jumper off) and the lidar. A
+100 kOhm / 22 kOhm divider puts 0.18 of the pack on GPIO 34; `olivaw-battery` warns below 10.5 V and
+stops driving below 9.9 V. This is the target wiring from the vault; the car as first built (2026-09)
+ran the ESP32 from the L298N's own 5 V pin, with no buck and no divider.
+
+![Fig 3: lidar scan to the hub](docs/figures/img/fig-lidar.png)
+
+**Lidar.** The RPLIDAR C1 streams on UART1 at 460800 baud (C1 TX to GPIO 27, GPIO 25 to C1 RX, 5 V
+from the buck). `olivaw-lidar-pump` cuts the stream into rotations, the uplink publishes them to
+`olivaw/<car>/scan`, and the hub turns each return into a point of the map.
+
+The figures are drawn with the Olivaw makerkit (`docs/figures/`, `./build.sh --audit --lines`);
+`docs/figures/out/<id>-light.html` is the live version you can drag. Numbers that come from a seller
+listing rather than a measurement (the TT motor's speed, the C1 plug's wire order) are marked
+`[measure]` in the captions.
+
 ## Layout
 
 | Crate | Runs on | What |
