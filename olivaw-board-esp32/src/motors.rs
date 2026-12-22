@@ -84,3 +84,52 @@ pub fn init(ledc: LEDC<'static>, pins: MotorPins) -> Result<CarMotors, BoardErro
     let left = Motor::new(low(pins.left_in3), low(pins.left_in4), left_en);
     Ok(L298n::new(left, right))
 }
+
+// The buzzer needs the LEDC after the motors are set up (its own timer and channel), so with the
+// `voice` feature the driver is kept in a static instead of dropped. The body repeats `init` on
+// purpose: sharing a helper changes the code generated for the default build, which stays
+// byte-identical without the feature.
+#[cfg(feature = "voice")]
+static LEDC_KEPT: StaticCell<Ledc<'static>> = StaticCell::new();
+
+/// [`init`], keeping the LEDC driver for the buzzer (feature `voice`).
+///
+/// # Errors
+///
+/// As [`init`].
+#[cfg(feature = "voice")]
+pub fn init_keeping_ledc(
+    ledc: LEDC<'static>,
+    pins: MotorPins,
+) -> Result<(CarMotors, &'static Ledc<'static>), BoardError> {
+    let ledc = LEDC_KEPT.init(Ledc::new(ledc));
+    ledc.set_global_slow_clock(LSGlobalClkSource::APBClk);
+    let ledc: &'static Ledc<'static> = ledc;
+
+    let timer = LEDC_TIMER0.init(ledc.timer::<LowSpeed>(timer::Number::Timer0));
+    timer
+        .configure(timer::config::Config {
+            duty: timer::config::Duty::Duty8Bit,
+            clock_source: timer::LSClockSource::APBClk,
+            frequency: Rate::from_hz(MOTOR_PWM_HZ),
+        })
+        .map_err(|_| BoardError::Pwm)?;
+    let timer: &'static timer::Timer<'static, LowSpeed> = timer;
+    let channel_config = channel::config::Config {
+        timer,
+        duty_pct: 0,
+        drive_mode: DriveMode::PushPull,
+    };
+    let mut right_en = ledc.channel::<LowSpeed>(channel::Number::Channel0, pins.right_en);
+    right_en
+        .configure(channel_config)
+        .map_err(|_| BoardError::Pwm)?;
+    let mut left_en = ledc.channel::<LowSpeed>(channel::Number::Channel1, pins.left_en);
+    left_en
+        .configure(channel_config)
+        .map_err(|_| BoardError::Pwm)?;
+
+    let right = Motor::new(low(pins.right_in1), low(pins.right_in2), right_en);
+    let left = Motor::new(low(pins.left_in3), low(pins.left_in4), left_en);
+    Ok((L298n::new(left, right), ledc))
+}

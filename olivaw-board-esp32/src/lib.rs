@@ -19,6 +19,10 @@ pub mod led;
 pub mod lidar_uart;
 pub mod motors;
 pub mod pins;
+#[cfg(any(feature = "voice", feature = "eyes"))]
+pub mod second_core;
+#[cfg(feature = "voice")]
+pub mod voice;
 
 pub use battery::BatteryAdc;
 pub use board::{Board, BoardError, Radio};

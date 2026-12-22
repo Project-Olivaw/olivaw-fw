@@ -48,6 +48,12 @@ pub struct Board {
     /// RPLIDAR C1 UART, async.
     #[cfg(feature = "lidar")]
     pub lidar_uart: esp_hal::uart::Uart<'static, esp_hal::Async>,
+    /// The voice's buzzer on GPIO4, silent; `None` if the LEDC refused it (logged).
+    #[cfg(feature = "voice")]
+    pub buzzer: Option<crate::voice::LedcBuzzer>,
+    /// Peripherals for the second core (console, eye bus).
+    #[cfg(any(feature = "voice", feature = "eyes"))]
+    pub second_core: crate::second_core::SecondCore,
     /// Radio + scheduler peripherals.
     pub radio: Radio,
 }
@@ -59,6 +65,7 @@ impl Board {
     ///
     /// [`BoardError`] if a peripheral rejects its configuration.
     pub fn init(p: Peripherals) -> Result<Self, BoardError> {
+        #[cfg(not(feature = "voice"))]
         let motors = crate::motors::init(
             p.LEDC,
             MotorPins {
@@ -70,6 +77,26 @@ impl Board {
                 left_in4: p.GPIO19,
             },
         )?;
+        #[cfg(feature = "voice")]
+        let (motors, buzzer) = {
+            let (motors, ledc) = crate::motors::init_keeping_ledc(
+                p.LEDC,
+                MotorPins {
+                    right_en: p.GPIO22,
+                    right_in1: p.GPIO16,
+                    right_in2: p.GPIO17,
+                    left_en: p.GPIO23,
+                    left_in3: p.GPIO18,
+                    left_in4: p.GPIO19,
+                },
+            )?;
+            let buzzer = crate::voice::buzzer::init(ledc, p.GPIO4)
+                .inspect_err(|e| {
+                    log::error!("buzzer: LEDC refused timer 1 / channel 2 ({e:?}); no voice");
+                })
+                .ok();
+            (motors, buzzer)
+        };
         let battery = BatteryAdc::new(p.ADC1, p.GPIO34);
         let led = crate::led::init(p.GPIO2);
         #[cfg(feature = "lidar")]
@@ -81,6 +108,22 @@ impl Board {
             led,
             #[cfg(feature = "lidar")]
             lidar_uart,
+            #[cfg(feature = "voice")]
+            buzzer,
+            #[cfg(any(feature = "voice", feature = "eyes"))]
+            second_core: crate::second_core::SecondCore {
+                cpu_ctrl: p.CPU_CTRL,
+                console: crate::second_core::ConsolePins {
+                    uart: p.UART0,
+                    rx: p.GPIO3,
+                },
+                #[cfg(feature = "eyes")]
+                eyes: crate::second_core::EyesBus {
+                    i2c: p.I2C0,
+                    sda: p.GPIO32,
+                    scl: p.GPIO33,
+                },
+            },
             radio: Radio {
                 bt: p.BT,
                 wifi: p.WIFI,
