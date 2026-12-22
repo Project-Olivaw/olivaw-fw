@@ -8,8 +8,9 @@
 
 Firmware for the Olivaw car: an ESP32-WROOM-32D driving two DC motors through an L298N,
 controlled over Bluetooth LE from the [olivaw-pilot](https://github.com/Project-Olivaw/olivaw-pilot)
-app, with battery telemetry and — behind cargo features — an RPLIDAR C1 stream and a Wi-Fi/MQTT
-uplink to [olivaw-hub](https://github.com/Project-Olivaw/olivaw-hub).
+app, with battery telemetry and — behind cargo features — an RPLIDAR C1 stream, a Wi-Fi/MQTT
+uplink to [olivaw-hub](https://github.com/Project-Olivaw/olivaw-hub), a droid voice on a buzzer and
+one animated OLED eye ([voice and eye](docs/voice-and-eyes.md)).
 
 Pure Rust, `no_std`, [esp-hal](https://github.com/esp-rs/esp-hal) + Embassy + [TrouBLE](https://github.com/embassy-rs/trouble).
 Part of [Project Olivaw](https://github.com/Project-Olivaw).
@@ -39,6 +40,13 @@ ran the ESP32 from the L298N's own 5 V pin, with no buck and no divider.
 from the buck). `olivaw-lidar-pump` cuts the stream into rotations, the uplink publishes them to
 `olivaw/<car>/scan`, and the hub turns each return into a point of the map.
 
+**Voice and eye.** With the `voice` and `eyes` features (off by default) a buzzer on GPIO 4 and a
+0.96 inch OLED on I2C0 (GPIO 32/33) say and show what the car does: a greeting when the app
+connects, a chirp when it moves off, an alarm on the E-stop, a tired face when the pack runs low,
+chatter and blinks when idle. They run on the ESP32's second core, so the drive, BLE and E-stop
+paths are the same as without them. Events, pins, console mutes and timing:
+[`docs/voice-and-eyes.md`](docs/voice-and-eyes.md). Compiled, never flashed.
+
 The figures are drawn with the Olivaw makerkit (`docs/figures/`, `./build.sh --audit --lines`);
 `docs/figures/out/<id>-light.html` is the live version you can drag. Numbers that come from a seller
 listing rather than a measurement (the TT motor's speed, the C1 plug's wire order) are marked
@@ -52,10 +60,11 @@ listing rather than a measurement (the TT motor's speed, the C1 plug's wire orde
 | `olivaw-drive` | host + car | Drive pipeline: `"<left>,<right>"` frames, 500 ms watchdog, E-stop, duty cap, slew, L298N |
 | `olivaw-battery` | host + car | Divider maths, ADC model, LiPo state of charge, low-battery hysteresis |
 | `olivaw-lidar-pump` | host + car | Streaming RPLIDAR parser over `olivaw-lidar`'s protocol core |
-| `olivaw-board-esp32` | car | The pin map and `Board::init()`: motors, battery ADC, LED, lidar UART |
+| `olivaw-expression` | host + car | Voice and eye (features only): telemetry edges to olivaw-voice and olivaw-eyes, console words |
+| `olivaw-board-esp32` | car | The pin map and `Board::init()`: motors, battery ADC, LED, lidar UART, buzzer and eye bus |
 | `olivaw-car` | car | The binary: one Embassy task per concern (`src/tasks/`) |
 
-The four host crates are the ones with logic; the two ESP32 crates only wire hardware to them.
+The five host crates are the ones with logic; the two ESP32 crates only wire hardware to them.
 
 ## One-time setup
 
@@ -73,6 +82,7 @@ espup install                       # Xtensa Rust toolchain, channel "esp"
 ./scripts/flash.sh lidar                        # + RPLIDAR C1 on UART1
 cp olivaw-car/secrets.example.toml olivaw-car/secrets.toml   # Wi-Fi + broker credentials (gitignored)
 ./scripts/flash.sh lidar,uplink                 # + Wi-Fi/MQTT uplink to olivaw-hub
+./scripts/flash.sh voice,eyes                   # + buzzer voice and OLED eye (docs/voice-and-eyes.md)
 ./scripts/monitor.sh                            # serial monitor only; LOG=boot.log to keep a transcript
 ```
 
@@ -87,7 +97,10 @@ Never have the L298N 5V → ESP32 VIN wire and the USB cable connected at the sa
 cargo test                                      # host crates
 cargo clippy --all-targets -- -D warnings
 cd olivaw-car && cargo clippy --features lidar,uplink -- -D warnings && cargo build --release --features lidar,uplink
+cd olivaw-car && cargo clippy --features voice,eyes -- -D warnings && cargo build --release --features voice,eyes
 ```
+
+`cargo test` fetches the two kits (git dependencies of `olivaw-expression`) the first time.
 
 ## Protocol
 
@@ -100,6 +113,7 @@ BLE peripheral `OLIVAW-CAR`, service `12345678-1234-5678-1234-56789abcdef0`:
 | control | `…def3` | write | `Control` opcode: E-stop, clear, lidar on/off, uplink on/off, set max duty |
 
 Plus the standard Battery Service (`0x180F` / `0x2A19`). MQTT topics: `olivaw/<car>/{status,telemetry,scan,cmd}`.
+The voice and eye features add nothing to the BLE protocol; their switches are serial-console commands.
 
 ## Wiring and the rest
 
