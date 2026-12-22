@@ -1083,6 +1083,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "eyes-core"
+version = "0.1.0"
+source = "git+https://github.com/Project-Olivaw/olivaw-eyes?rev=f3fba9142ace4298a3d89d6744aaea0e778d940e#f3fba9142ace4298a3d89d6744aaea0e778d940e"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1352,6 +1360,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2"
 
 [[package]]
+name = "libm"
+version = "0.2.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
+
+[[package]]
 name = "linked_list_allocator"
 version = "0.10.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1511,6 +1525,16 @@ name = "olivaw-drive"
 version = "0.1.0"
 dependencies = [
  "embedded-hal 1.0.0",
+]
+
+[[package]]
+name = "olivaw-expression"
+version = "0.1.0"
+dependencies = [
+ "eyes-core",
+ "heapless 0.9.3",
+ "olivaw-proto",
+ "voice-core",
 ]
 
 [[package]]
@@ -2192,6 +2216,14 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "voice-core"
+version = "0.1.0"
+source = "git+https://github.com/Project-Olivaw/olivaw-voice?rev=3b58efd8b5d7703cdf9d004816e8daa3a11826c8#3b58efd8b5d7703cdf9d004816e8daa3a11826c8"
+dependencies = [
+ "libm",
+]
 
 [[package]]
 name = "void"

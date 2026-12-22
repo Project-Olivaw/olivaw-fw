@@ -1,7 +1,7 @@
 # Project Olivaw firmware workspace.
 #
 # Two kinds of members live here:
-# - pure `no_std` libraries (proto, drive, battery, lidar-pump) — tested on the host with plain stable Rust;
+# - pure `no_std` libraries (proto, drive, battery, lidar-pump, expression) — tested on the host with plain stable Rust;
 # - the ESP32 board crate and the `olivaw-car` binary — built only for `xtensa-esp32-none-elf`
 #   from inside their own directories (each carries a `rust-toolchain.toml` + `.cargo/config.toml`).
 #
@@ -14,6 +14,7 @@ members = [
     "olivaw-drive",
     "olivaw-battery",
     "olivaw-lidar-pump",
+    "olivaw-expression",
     "olivaw-board-esp32",
     "olivaw-car",
 ]
@@ -22,6 +23,7 @@ default-members = [
     "olivaw-drive",
     "olivaw-battery",
     "olivaw-lidar-pump",
+    "olivaw-expression",
 ]
 
 [workspace.package]
@@ -43,6 +45,13 @@ heapless = { version = "0.9", features = ["serde"] }
 serde = { version = "1", default-features = false, features = ["derive"] }
 postcard = { version = "1.1", default-features = false }
 thiserror = { version = "2", default-features = false }
+olivaw-expression = { path = "olivaw-expression" }
+# The droid voice and the eye (olivaw-voice, olivaw-eyes): public kits, pinned to a commit. Used only
+# by olivaw-expression and by the `voice` / `eyes` features of the board crate and the firmware.
+voice-core = { git = "https://github.com/Project-Olivaw/olivaw-voice", rev = "3b58efd8b5d7703cdf9d004816e8daa3a11826c8" }
+voice-buzzer = { git = "https://github.com/Project-Olivaw/olivaw-voice", rev = "3b58efd8b5d7703cdf9d004816e8daa3a11826c8" }
+eyes-core = { git = "https://github.com/Project-Olivaw/olivaw-eyes", rev = "f3fba9142ace4298a3d89d6744aaea0e778d940e" }
+eyes-esp = { git = "https://github.com/Project-Olivaw/olivaw-eyes", rev = "f3fba9142ace4298a3d89d6744aaea0e778d940e" }
 
 # esp-hal misbehaves unoptimised (timing, boot) — keep dev builds at -Os.
 [profile.dev]

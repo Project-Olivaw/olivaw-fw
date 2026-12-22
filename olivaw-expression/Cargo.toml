@@ -1,0 +1,22 @@
+[package]
+name = "olivaw-expression"
+description = "What the Olivaw car says and shows: car telemetry in, droid-voice requests and eye cues out (olivaw-voice and olivaw-eyes directors), plus the console that mutes them"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["robotics", "droid", "oled", "buzzer", "no-std"]
+categories = ["no-std", "embedded", "science::robotics"]
+publish = false
+
+# Only the firmware's `voice` and `eyes` features pull this crate in; the car's default build never
+# sees it. The two kits are git dependencies pinned to a commit in [workspace.dependencies].
+[dependencies]
+olivaw-proto.workspace = true
+voice-core.workspace = true
+eyes-core.workspace = true
+heapless.workspace = true
+
+[lints]
+workspace = true
