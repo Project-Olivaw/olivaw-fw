@@ -56,3 +56,23 @@ pub const MQTT_KEEP_ALIVE_S: u16 = 30;
 /// Reconnect back-off after a network failure, seconds.
 #[cfg_attr(not(feature = "uplink"), allow(dead_code))]
 pub const NET_RETRY_S: u64 = 5;
+
+/// Voice and eye character: salt, thresholds, chatter gap (features `voice` / `eyes`).
+#[cfg(any(feature = "voice", feature = "eyes"))]
+pub const EXPRESSION: olivaw_expression::Config = olivaw_expression::Config::CAR;
+/// Expression task period, milliseconds (20 Hz: looks at the car state, posts to the back ends).
+#[cfg(any(feature = "voice", feature = "eyes"))]
+pub const EXPRESSION_TICK_MS: u64 = 50;
+/// Stack of the second core's main thread, bytes (its tasks live in static memory, not here).
+#[cfg(any(feature = "voice", feature = "eyes"))]
+pub const SECOND_CORE_STACK: usize = 16 * 1024;
+/// Buzzer behaviour: 4 ms steps, 150 Hz to 7 kHz, duty capped at 50 percent.
+#[cfg(feature = "voice")]
+pub const BUZZER_PROFILE: olivaw_board_esp32::voice::Profile =
+    olivaw_board_esp32::voice::Profile::DEFAULT;
+/// The eye: one 0.96 inch SSD1306 at 0x3C, the cyclops lens eye, 25 frames a second.
+#[cfg(feature = "eyes")]
+pub const EYES_SETUP: eyes_esp::Setup = eyes_esp::Setup {
+    layout: olivaw_expression::eyes_core::Layout::CYCLOPS,
+    ..eyes_esp::Setup::pair(EXPRESSION.salt)
+};

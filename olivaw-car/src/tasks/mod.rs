@@ -3,12 +3,20 @@
 
 pub mod battery;
 pub mod ble;
+#[cfg(any(feature = "voice", feature = "eyes"))]
+pub mod console;
 pub mod drive;
+#[cfg(any(feature = "voice", feature = "eyes"))]
+pub mod expression;
+#[cfg(feature = "eyes")]
+pub mod eyes;
 #[cfg(feature = "lidar")]
 pub mod lidar;
 #[cfg(feature = "uplink")]
 pub mod mqtt;
 pub mod status_led;
 pub mod telemetry;
+#[cfg(feature = "voice")]
+pub mod voice;
 #[cfg(feature = "uplink")]
 pub mod wifi;

@@ -1091,6 +1091,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "eyes-esp"
+version = "0.1.0"
+source = "git+https://github.com/Project-Olivaw/olivaw-eyes?rev=f3fba9142ace4298a3d89d6744aaea0e778d940e#f3fba9142ace4298a3d89d6744aaea0e778d940e"
+dependencies = [
+ "embassy-futures",
+ "embassy-sync 0.8.0",
+ "embassy-time",
+ "embedded-hal-async",
+ "eyes-core",
+ "eyes-ssd1306",
+]
+
+[[package]]
+name = "eyes-ssd1306"
+version = "0.1.0"
+source = "git+https://github.com/Project-Olivaw/olivaw-eyes?rev=f3fba9142ace4298a3d89d6744aaea0e778d940e#f3fba9142ace4298a3d89d6744aaea0e778d940e"
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1478,6 +1496,8 @@ version = "0.1.0"
 name = "olivaw-board-esp32"
 version = "0.1.0"
 dependencies = [
+ "embassy-sync 0.7.2",
+ "embassy-time",
  "embedded-hal 1.0.0",
  "esp-hal",
  "log",
@@ -1485,6 +1505,8 @@ dependencies = [
  "olivaw-battery",
  "olivaw-drive",
  "static_cell",
+ "voice-buzzer",
+ "voice-core",
 ]
 
 [[package]]
@@ -1504,12 +1526,14 @@ dependencies = [
  "esp-println",
  "esp-radio",
  "esp-rtos",
+ "eyes-esp",
  "heapless 0.9.3",
  "log",
  "nb 1.1.0",
  "olivaw-battery",
  "olivaw-board-esp32",
  "olivaw-drive",
+ "olivaw-expression",
  "olivaw-lidar-pump",
  "olivaw-proto",
  "postcard",
@@ -2216,6 +2240,15 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "voice-buzzer"
+version = "0.1.0"
+source = "git+https://github.com/Project-Olivaw/olivaw-voice?rev=3b58efd8b5d7703cdf9d004816e8daa3a11826c8#3b58efd8b5d7703cdf9d004816e8daa3a11826c8"
+dependencies = [
+ "libm",
+ "voice-core",
+]
 
 [[package]]
 name = "voice-core"

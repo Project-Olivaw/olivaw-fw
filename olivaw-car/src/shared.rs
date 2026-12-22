@@ -28,6 +28,16 @@ pub static TELEMETRY: Watch<Raw, Telemetry, 2> = Watch::new();
 /// Whole lidar rotations, drop-oldest.
 #[cfg(feature = "lidar")]
 pub static SCANS: Channel<Raw, olivaw_proto::ScanFrame, 2> = Channel::new();
+/// Requests for the buzzer task (feature `voice`). Posting never blocks.
+#[cfg(feature = "voice")]
+pub static VOICE: olivaw_board_esp32::voice::VoiceLink =
+    olivaw_board_esp32::voice::VoiceLink::new();
+/// Cues and telemetry for the eye task (feature `eyes`). Posting never blocks.
+#[cfg(feature = "eyes")]
+pub static EYES: eyes_esp::EyesLink = eyes_esp::EyesLink::new();
+/// Console commands for the expression task (mutes, `say`), drop-newest when full.
+#[cfg(any(feature = "voice", feature = "eyes"))]
+pub static EXPRESSION_CMDS: Channel<Raw, olivaw_expression::Command, 4> = Channel::new();
 /// Mutable car state. Lock briefly; never `await` while holding it.
 pub static STATE: Mutex<Raw, RefCell<CarState>> = Mutex::new(RefCell::new(CarState::new()));
 

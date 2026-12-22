@@ -10,6 +10,8 @@
 mod config;
 mod control;
 mod heap;
+#[cfg(any(feature = "voice", feature = "eyes"))]
+mod second_core;
 #[cfg_attr(not(feature = "uplink"), allow(dead_code))]
 mod secrets;
 mod shared;
@@ -67,6 +69,14 @@ async fn main(spawner: Spawner) -> ! {
     spawn(spawner, "lidar", tasks::lidar::run(board.lidar_uart));
     #[cfg(feature = "uplink")]
     tasks::wifi::spawn(spawner, radio.wifi);
+    // Voice and eye: after everything safety-critical is running. The buzzer task stays on this
+    // core (a few register writes per wake-up); the rest goes to the second core.
+    #[cfg(feature = "voice")]
+    if let Some(buzzer) = board.buzzer {
+        spawn(spawner, "voice", tasks::voice::run(buzzer));
+    }
+    #[cfg(any(feature = "voice", feature = "eyes"))]
+    second_core::start(board.second_core, sw_int.software_interrupt1);
 
     loop {
         Timer::after(Duration::from_secs(30)).await;

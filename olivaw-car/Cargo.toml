@@ -1,6 +1,6 @@
 [package]
 name = "olivaw-car"
-description = "Olivaw car firmware for the ESP32-WROOM-32D: BLE-driven differential drive with battery telemetry, optional RPLIDAR C1 streaming and Wi-Fi/MQTT uplink"
+description = "Olivaw car firmware for the ESP32-WROOM-32D: BLE-driven differential drive with battery telemetry, optional RPLIDAR C1 streaming, Wi-Fi/MQTT uplink, droid voice and OLED eye"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -20,6 +20,12 @@ uplink = [
     "dep:rust-mqtt",
     "dep:serde-json-core",
 ]
+## Droid voice (olivaw-voice) on a passive buzzer, GPIO4. Starts the second core for the expression
+## task and the serial console (`voice on|off`). Off by default.
+voice = ["olivaw-board-esp32/voice", "dep:olivaw-expression"]
+## One animated OLED eye (olivaw-eyes, cyclops layout) on I2C0, GPIO32/33, run on the second core
+## with the console (`eyes on|off`). Off by default.
+eyes = ["olivaw-board-esp32/eyes", "dep:olivaw-expression", "dep:eyes-esp"]
 
 [dependencies]
 esp-hal = { version = "1.1.2", features = ["esp32", "unstable", "log-04"] }
@@ -49,6 +55,8 @@ olivaw-drive.workspace = true
 olivaw-battery.workspace = true
 olivaw-board-esp32.workspace = true
 olivaw-lidar-pump = { workspace = true, optional = true }
+olivaw-expression = { workspace = true, optional = true }
+eyes-esp = { workspace = true, optional = true }
 
 [lints.rust]
 unsafe_code = "deny"
