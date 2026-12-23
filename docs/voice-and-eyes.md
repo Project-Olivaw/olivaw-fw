@@ -58,8 +58,8 @@ mood and an eye expression with the same index, so the sound and the face show o
 | Idle | nothing happens | chatter every 20 to 60 s | chatters with the voice; blinks and glances always; sleepy after 45 s, asleep after 150 s; any event or movement wakes it |
 
 Speed is the mean of the two wheel duties over the cap in force; turn is half their difference
-(right faster is a left turn). A robot whose wheels always get the same command (the Jansen walker
-version 1) never turns, so the eye never looks aside. With no divider on GPIO 34 the battery reads
+(right faster is a left turn). A robot whose wheels always get the same command (POTRO, the
+Jansen-linkage walker, version 1) never turns, so the eye never looks aside. With no divider on GPIO 34 the battery reads
 as unknown: full for both kits, and no low-battery event. The numbers are in
 `olivaw-car/src/config.rs` (`EXPRESSION`, from `olivaw_expression::Config::CAR`).
 
