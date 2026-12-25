@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 env:
@@ -12,16 +12,22 @@ jobs:
   host:
     name: host crates — fmt + clippy + test
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: olivaw-fw
     steps:
+      # The two repos this one builds against sit next to it, as on a developer's disk.
       - uses: actions/checkout@v4
+        with:
+          path: olivaw-fw
       - uses: actions/checkout@v4
         with:
           repository: Project-Olivaw/olivaw-lidar
-          path: ../olivaw-lidar
+          path: olivaw-lidar
       - uses: actions/checkout@v4
         with:
           repository: Project-Olivaw/olivaw-twin
-          path: ../olivaw-twin
+          path: olivaw-twin
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -34,22 +40,31 @@ jobs:
     runs-on: ubuntu-latest
     container: espressif/idf-rust:esp32_latest
     steps:
+      # The two repos this one builds against sit next to it, as on a developer's disk.
       - uses: actions/checkout@v4
+        with:
+          path: olivaw-fw
       - uses: actions/checkout@v4
         with:
           repository: Project-Olivaw/olivaw-lidar
-          path: ../olivaw-lidar
+          path: olivaw-lidar
       - uses: actions/checkout@v4
         with:
           repository: Project-Olivaw/olivaw-twin
-          path: ../olivaw-twin
+          path: olivaw-twin
       - name: clippy (all features)
-        working-directory: olivaw-car
+        working-directory: olivaw-fw/olivaw-car
         run: cargo clippy --features lidar,uplink -- -D warnings
+      - name: clippy (POTRO, with telemetry)
+        working-directory: olivaw-fw/olivaw-car
+        run: cargo clippy --features potro,twin,uplink -- -D warnings
       - name: build (all features)
-        working-directory: olivaw-car
+        working-directory: olivaw-fw/olivaw-car
         run: cargo build --release --features lidar,uplink
+        env:
+          # Without a network name the compiler removes the whole Wi-Fi part, and the build proves nothing.
+          OLIVAW_SECRETS: secrets.example.toml
       - uses: actions/upload-artifact@v4
         with:
           name: olivaw-car-elf
-          path: target/xtensa-esp32-none-elf/release/olivaw-car
+          path: olivaw-fw/target/xtensa-esp32-none-elf/release/olivaw-car
