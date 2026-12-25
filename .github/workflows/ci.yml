@@ -28,7 +28,7 @@ jobs:
         with:
           repository: Project-Olivaw/olivaw-twin
           path: olivaw-twin
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.98.1
         with:
           components: rustfmt, clippy
       - run: cargo fmt --all --check
