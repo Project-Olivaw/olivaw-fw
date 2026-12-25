@@ -47,6 +47,11 @@ chatter and blinks when idle. They run on the ESP32's second core, so the drive,
 paths are the same as without them. Events, pins, console mutes and timing:
 [`docs/voice-and-eyes.md`](docs/voice-and-eyes.md). Compiled, never flashed.
 
+**Telemetry for the simulator.** With the `twin` feature (off by default) the car or POTRO sends an
+IMU, its duties, its battery and its events to a computer, over USB or Wi-Fi, for
+[olivaw-twin](https://github.com/Project-Olivaw/olivaw-twin): record a run, look at it, lay it over a
+simulated one. [`docs/twin.md`](docs/twin.md). Compiled, never flashed.
+
 The figures are drawn with the Olivaw makerkit (`docs/figures/`, `./build.sh --audit --lines`);
 `docs/figures/out/<id>-light.html` is the live version you can drag. Numbers that come from a seller
 listing rather than a measurement (the TT motor's speed, the C1 plug's wire order) are marked
@@ -60,6 +65,7 @@ listing rather than a measurement (the TT motor's speed, the C1 plug's wire orde
 | `olivaw-drive` | host + car | Drive pipeline: `"<left>,<right>"` frames, 500 ms watchdog, E-stop, duty cap, slew, L298N |
 | `olivaw-battery` | host + car | Divider maths, ADC model, LiPo state of charge, low-battery hysteresis |
 | `olivaw-lidar-pump` | host + car | Streaming RPLIDAR parser over `olivaw-lidar`'s protocol core |
+| `olivaw-report` | host + car | Telemetry for olivaw-twin (feature `twin`): which numbers, which units, which events |
 | `olivaw-expression` | host + car | Voice and eye (features only): telemetry edges to olivaw-voice and olivaw-eyes, console words |
 | `olivaw-board-esp32` | car | The pin map and `Board::init()`: motors, battery ADC, LED, lidar UART, buzzer and eye bus |
 | `olivaw-car` | car | The binary: one Embassy task per concern (`src/tasks/`) |
@@ -82,6 +88,7 @@ espup install                       # Xtensa Rust toolchain, channel "esp"
 ./scripts/flash.sh lidar                        # + RPLIDAR C1 on UART1
 cp olivaw-car/secrets.example.toml olivaw-car/secrets.toml   # Wi-Fi + broker credentials (gitignored)
 ./scripts/flash.sh lidar,uplink                 # + Wi-Fi/MQTT uplink to olivaw-hub
+./scripts/flash.sh potro,twin,uplink            # POTRO, with telemetry for olivaw-twin (docs/twin.md)
 ./scripts/flash.sh voice,eyes                   # + buzzer voice and OLED eye (docs/voice-and-eyes.md)
 ./scripts/monitor.sh                            # serial monitor only; LOG=boot.log to keep a transcript
 ```

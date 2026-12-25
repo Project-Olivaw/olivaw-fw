@@ -57,6 +57,33 @@ pub const MQTT_KEEP_ALIVE_S: u16 = 30;
 #[cfg_attr(not(feature = "uplink"), allow(dead_code))]
 pub const NET_RETRY_S: u64 = 5;
 
+/// Which robot this is, for the computer (feature `twin`).
+#[cfg(feature = "twin")]
+pub const ROBOT: olivaw_report::Robot = if cfg!(feature = "potro") {
+    olivaw_report::Robot::Potro
+} else {
+    olivaw_report::Robot::Car
+};
+/// How the IMU board is mounted: which of its arrows points forward, left and up. Check it on the
+/// robot: nose down must read as a positive pitch, right side down as a positive roll.
+#[cfg(feature = "twin")]
+pub const IMU_AXES: olivaw_imu::Axes = olivaw_imu::Axes::FLAT;
+/// IMU sampling period, milliseconds (100 Hz).
+#[cfg(feature = "twin")]
+pub const TWIN_TICK_MS: u64 = 10;
+/// One frame of the description every this many ticks (4 a second).
+#[cfg(feature = "twin")]
+pub const TWIN_DESCRIBE_TICKS: u32 = 25;
+/// Ticks between two tries to find the IMU (5 s).
+#[cfg(feature = "twin")]
+pub const TWIN_IMU_RETRY_TICKS: u32 = 500;
+/// UDP port of `twin record --udp`.
+#[cfg(all(feature = "twin", feature = "uplink"))]
+pub const TWIN_UDP_PORT: u16 = 47_800;
+/// The computer pings once a second; after this long without one, stop sending.
+#[cfg(all(feature = "twin", feature = "uplink"))]
+pub const TWIN_QUIET_MS: u64 = 5_000;
+
 /// Voice and eye character: salt, thresholds, chatter gap (features `voice` / `eyes`).
 #[cfg(any(feature = "voice", feature = "eyes"))]
 pub const EXPRESSION: olivaw_expression::Config = olivaw_expression::Config::CAR;

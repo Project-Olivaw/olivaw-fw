@@ -18,6 +18,10 @@ jobs:
         with:
           repository: Project-Olivaw/olivaw-lidar
           path: ../olivaw-lidar
+      - uses: actions/checkout@v4
+        with:
+          repository: Project-Olivaw/olivaw-twin
+          path: ../olivaw-twin
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -35,6 +39,10 @@ jobs:
         with:
           repository: Project-Olivaw/olivaw-lidar
           path: ../olivaw-lidar
+      - uses: actions/checkout@v4
+        with:
+          repository: Project-Olivaw/olivaw-twin
+          path: ../olivaw-twin
       - name: clippy (all features)
         working-directory: olivaw-car
         run: cargo clippy --features lidar,uplink -- -D warnings

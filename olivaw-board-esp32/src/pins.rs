@@ -13,6 +13,8 @@
 //! | Buzzer (`voice`, through a transistor stage) | 4 | Free, not strapping; LEDC timer 1, channel 2 |
 //! | Eye SDA (`eyes`) | 32 | I2C0; free, not strapping, not input-only |
 //! | Eye SCL (`eyes`) | 33 | I2C0; same |
+//! | IMU SDA (`imu`) | 21 | I2C1; free, not strapping. A bus of its own: the eye redraws for milliseconds at a time |
+//! | IMU SCL (`imu`) | 26 | I2C1; same (also DAC2, harmless) |
 //! | Console RX (`voice` or `eyes`) | 3 | UART0 RX, the `DevKit`'s USB serial bridge |
 //!
 //! Reserved by the voice kit for later back ends, not used yet: 13 (amplifier feed, I2S0) and
@@ -50,6 +52,10 @@ pub const BUZZER: u8 = 4;
 pub const EYE_SDA: u8 = 32;
 /// Eye display I2C clock (feature `eyes`).
 pub const EYE_SCL: u8 = 33;
+/// IMU I2C data (feature `imu`).
+pub const IMU_SDA: u8 = 21;
+/// IMU I2C clock (feature `imu`).
+pub const IMU_SCL: u8 = 26;
 /// Console input, UART0 RX (features `voice` or `eyes`).
 pub const CONSOLE_RX: u8 = 3;
 
@@ -59,5 +65,7 @@ pub const MOTOR_PWM_HZ: u32 = 1_000;
 pub const LIDAR_BAUD: u32 = 460_800;
 /// Eye display I2C clock, kilohertz (the eyes kit's budget assumes 400).
 pub const EYE_I2C_KHZ: u32 = 400;
+/// IMU I2C clock, kilohertz (the most an MPU-6500 takes).
+pub const IMU_I2C_KHZ: u32 = 400;
 /// Console baud rate (the same as the log output).
 pub const CONSOLE_BAUD: u32 = 115_200;

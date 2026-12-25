@@ -1534,8 +1534,11 @@ dependencies = [
  "olivaw-board-esp32",
  "olivaw-drive",
  "olivaw-expression",
+ "olivaw-imu",
  "olivaw-lidar-pump",
  "olivaw-proto",
+ "olivaw-report",
+ "olivaw-wire",
  "postcard",
  "rust-mqtt",
  "serde",
@@ -1562,6 +1565,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "olivaw-imu"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal-async",
+ "olivaw-wire",
+]
+
+[[package]]
 name = "olivaw-lidar"
 version = "0.1.0"
 dependencies = [
@@ -1585,6 +1596,19 @@ dependencies = [
  "serde",
  "thiserror",
 ]
+
+[[package]]
+name = "olivaw-report"
+version = "0.1.0"
+dependencies = [
+ "olivaw-imu",
+ "olivaw-proto",
+ "olivaw-wire",
+]
+
+[[package]]
+name = "olivaw-wire"
+version = "0.1.0"
 
 [[package]]
 name = "once_cell"

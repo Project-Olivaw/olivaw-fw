@@ -16,6 +16,10 @@ pub mod lidar;
 pub mod mqtt;
 pub mod status_led;
 pub mod telemetry;
+#[cfg(feature = "twin")]
+pub mod twin;
+#[cfg(all(feature = "twin", feature = "uplink"))]
+pub mod twin_wifi;
 #[cfg(feature = "voice")]
 pub mod voice;
 #[cfg(feature = "uplink")]

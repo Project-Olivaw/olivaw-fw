@@ -14,6 +14,8 @@
 
 pub mod battery;
 pub mod board;
+#[cfg(feature = "imu")]
+pub mod imu;
 pub mod led;
 #[cfg(feature = "lidar")]
 pub mod lidar_uart;
@@ -21,6 +23,8 @@ pub mod motors;
 pub mod pins;
 #[cfg(any(feature = "voice", feature = "eyes"))]
 pub mod second_core;
+#[cfg(feature = "imu")]
+pub mod serial_room;
 #[cfg(feature = "voice")]
 pub mod voice;
 

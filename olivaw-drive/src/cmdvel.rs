@@ -29,6 +29,19 @@ pub struct DriveCommand {
     pub right: i16,
 }
 
+impl DriveCommand {
+    /// The same speed on both motors, the mean of the two. For a robot whose motors share one
+    /// drivetrain (POTRO's are tied by chains): two different speeds would make them fight.
+    #[must_use]
+    pub fn coupled(self) -> Self {
+        let both = (self.left + self.right) / 2;
+        Self {
+            left: both,
+            right: both,
+        }
+    }
+}
+
 /// Why a frame was rejected.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
@@ -163,6 +176,33 @@ impl Watchdog {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn coupled_motors_get_the_same_speed_and_a_pure_turn_is_no_speed() {
+        let c = |left, right| DriveCommand { left, right }.coupled();
+        assert_eq!(
+            c(1000, 1000),
+            DriveCommand {
+                left: 1000,
+                right: 1000
+            }
+        );
+        assert_eq!(
+            c(-1000, -1000),
+            DriveCommand {
+                left: -1000,
+                right: -1000
+            }
+        );
+        assert_eq!(
+            c(600, 200),
+            DriveCommand {
+                left: 400,
+                right: 400
+            }
+        );
+        assert_eq!(c(500, -500), DriveCommand::default());
+    }
 
     #[test]
     fn parses_plain_and_padded_frames() {

@@ -17,6 +17,8 @@ lidar = []
 voice = ["dep:voice-core", "dep:voice-buzzer", "dep:embassy-time", "dep:embassy-sync"]
 ## One OLED eye on I2C0 (GPIO32 SDA / GPIO33 SCL), plus the second core and the console input.
 eyes = []
+## MPU-6500 on I2C1 (GPIO21 SDA / GPIO26 SCL) and room checks on the log's serial port, for `twin`.
+imu = []
 
 [dependencies]
 esp-hal = { version = "1.1.2", features = ["esp32", "unstable", "log-04"] }

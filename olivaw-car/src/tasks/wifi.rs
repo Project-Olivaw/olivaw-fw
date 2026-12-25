@@ -14,10 +14,11 @@ use static_cell::StaticCell;
 use crate::shared::with_state;
 use crate::{config, secrets};
 
-static STACK_RESOURCES: StaticCell<StackResources<4>> = StaticCell::new();
+/// DHCP, DNS, the MQTT connection, the `twin` datagrams, and one to spare.
+static STACK_RESOURCES: StaticCell<StackResources<5>> = StaticCell::new();
 
-/// Build the controller and the network stack, then spawn the three uplink
-/// tasks. Skipped with a log line when no SSID was compiled in.
+/// Build the controller and the network stack, then spawn the uplink tasks (MQTT only with a
+/// broker to talk to, telemetry for the computer only with `twin`). Skipped with a log line when no SSID was compiled in.
 pub fn spawn(spawner: Spawner, wifi: WIFI<'static>) {
     if secrets::WIFI_SSID.is_empty() {
         log::warn!("uplink: no WIFI_SSID in secrets.toml — Wi-Fi stays off");
@@ -50,7 +51,13 @@ pub fn spawn(spawner: Spawner, wifi: WIFI<'static>) {
 
     spawn_or_log(spawner, "net", net_task(runner));
     spawn_or_log(spawner, "wifi", connection_task(controller));
-    spawn_or_log(spawner, "mqtt", crate::tasks::mqtt::run(stack));
+    if secrets::MQTT_HOST.is_empty() {
+        log::info!("uplink: no MQTT_HOST in secrets.toml, no broker");
+    } else {
+        spawn_or_log(spawner, "mqtt", crate::tasks::mqtt::run(stack));
+    }
+    #[cfg(feature = "twin")]
+    spawn_or_log(spawner, "twin wifi", crate::tasks::twin_wifi::run(stack));
 }
 
 fn spawn_or_log<S>(

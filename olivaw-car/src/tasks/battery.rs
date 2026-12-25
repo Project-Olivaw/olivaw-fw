@@ -7,7 +7,7 @@ use olivaw_board_esp32::BatteryAdc;
 use olivaw_proto::Flags;
 
 use crate::config;
-use crate::shared::{DRIVE_EVENTS, DriveEvent, with_state};
+use crate::shared::{DRIVE_EVENTS, DriveEvent, now_us, with_state};
 
 /// Owns the ADC.
 #[embassy_executor::task]
@@ -45,6 +45,7 @@ pub async fn run(mut adc: BatteryAdc) {
 
         with_state(|s| {
             s.battery_mv = u16::try_from(pack_mv).unwrap_or(u16::MAX);
+            s.battery_us = now_us();
             s.battery_pct = pct;
             s.battery_state = state;
             s.flags.set(

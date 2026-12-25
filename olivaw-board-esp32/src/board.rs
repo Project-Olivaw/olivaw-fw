@@ -54,6 +54,10 @@ pub struct Board {
     /// Peripherals for the second core (console, eye bus).
     #[cfg(any(feature = "voice", feature = "eyes"))]
     pub second_core: crate::second_core::SecondCore,
+    /// The IMU's bus, async, bound to the core that called [`Board::init`]; `None` if the I2C
+    /// refused its settings (logged).
+    #[cfg(feature = "imu")]
+    pub imu: Option<crate::imu::ImuBus>,
     /// Radio + scheduler peripherals.
     pub radio: Radio,
 }
@@ -124,6 +128,10 @@ impl Board {
                     scl: p.GPIO33,
                 },
             },
+            #[cfg(feature = "imu")]
+            imu: crate::imu::init(p.I2C1, p.GPIO21, p.GPIO26)
+                .inspect_err(|e| log::error!("imu: I2C1 refused its settings ({e:?})"))
+                .ok(),
             radio: Radio {
                 bt: p.BT,
                 wifi: p.WIFI,

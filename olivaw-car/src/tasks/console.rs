@@ -12,19 +12,27 @@ use crate::shared::EXPRESSION_CMDS;
 
 /// Longest command line, bytes.
 const LINE_MAX: usize = 32;
+/// Longest frame a computer sends here (a ping), with room to spare.
+const FRAME_MAX: usize = 16;
 
 /// Owns UART0 RX (GPIO3).
 #[embassy_executor::task]
 pub async fn run(mut rx: UartRx<'static, Async>) {
     let (mut line, mut len) = ([0u8; LINE_MAX], 0usize);
     let mut buf = [0u8; 16];
+    // `twin record` pings over the same cable: skip what stands between two zero bytes
+    let mut skip = 0usize;
     log::info!("console: {}", cli::HELP);
     loop {
         let Ok(n) = rx.read_async(&mut buf).await else {
             continue;
         };
         for &byte in &buf[..n] {
-            if byte == b'\n' || byte == b'\r' {
+            if byte == 0 {
+                (skip, len) = (if skip > 0 { 0 } else { FRAME_MAX }, 0);
+            } else if skip > 0 {
+                skip -= 1;
+            } else if byte == b'\n' || byte == b'\r' {
                 if let Ok(text) = core::str::from_utf8(&line[..len]) {
                     execute(text);
                 }

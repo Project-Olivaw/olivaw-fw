@@ -67,6 +67,8 @@ async fn main(spawner: Spawner) -> ! {
     spawn(spawner, "ble", tasks::ble::run(controller));
     #[cfg(feature = "lidar")]
     spawn(spawner, "lidar", tasks::lidar::run(board.lidar_uart));
+    #[cfg(feature = "twin")]
+    spawn(spawner, "twin", tasks::twin::run(board.imu));
     #[cfg(feature = "uplink")]
     tasks::wifi::spawn(spawner, radio.wifi);
     // Voice and eye: after everything safety-critical is running. The buzzer task stays on this

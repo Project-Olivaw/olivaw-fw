@@ -69,6 +69,12 @@ pub struct CarState {
     pub left: i16,
     /// See `left`.
     pub right: i16,
+    /// When those duties went to the motors, microseconds since boot, wrapping.
+    #[cfg_attr(not(feature = "twin"), allow(dead_code))]
+    pub drive_us: u32,
+    /// When the pack was measured, same clock.
+    #[cfg_attr(not(feature = "twin"), allow(dead_code))]
+    pub battery_us: u32,
     /// Duty cap in force, per-mille.
     pub max_duty: u16,
     /// Status bits.
@@ -95,6 +101,8 @@ impl CarState {
             battery_state: BatteryState::Ok,
             left: 0,
             right: 0,
+            drive_us: 0,
+            battery_us: 0,
             max_duty: crate::config::DRIVE.max_duty_permille,
             flags: Flags(0),
             rssi_dbm: 0,
@@ -102,6 +110,19 @@ impl CarState {
             wifi: LinkState::Off,
             mqtt: LinkState::Off,
             uart_overruns: 0,
+        }
+    }
+
+    /// What the computer wants to know (feature `twin`).
+    #[cfg(feature = "twin")]
+    pub const fn look(&self) -> olivaw_report::Look {
+        olivaw_report::Look {
+            left: self.left,
+            right: self.right,
+            drive_us: self.drive_us,
+            battery_mv: self.battery_mv,
+            battery_us: self.battery_us,
+            flags: self.flags,
         }
     }
 
@@ -134,6 +155,15 @@ pub fn now_ms() -> u32 {
     #[allow(clippy::cast_possible_truncation)]
     {
         embassy_time::Instant::now().as_millis() as u32
+    }
+}
+
+/// Microseconds since boot, wrapping every 71.6 minutes (the clock of the `twin` telemetry).
+pub fn now_us() -> u32 {
+    // Truncation is the point, as above.
+    #[allow(clippy::cast_possible_truncation)]
+    {
+        embassy_time::Instant::now().as_micros() as u32
     }
 }
 

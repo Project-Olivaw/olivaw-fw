@@ -6,7 +6,7 @@ use olivaw_drive::{DriveController, DriveOutput, Motors as _};
 use olivaw_proto::Flags;
 
 use crate::config;
-use crate::shared::{DRIVE_CMD, DRIVE_EVENTS, DriveEvent, now_ms, with_state};
+use crate::shared::{DRIVE_CMD, DRIVE_EVENTS, DriveEvent, now_ms, now_us, with_state};
 
 /// Owns the motors for the life of the firmware.
 #[embassy_executor::task]
@@ -20,6 +20,12 @@ pub async fn run(mut motors: CarMotors) {
         let now = now_ms();
 
         if let Some(cmd) = DRIVE_CMD.try_take() {
+            // POTRO's motors are tied by chains: unequal sticks would make them fight
+            let cmd = if cfg!(feature = "potro") {
+                cmd.coupled()
+            } else {
+                cmd
+            };
             ctl.feed(cmd, now);
         }
         while let Ok(event) = DRIVE_EVENTS.try_receive() {
@@ -41,8 +47,10 @@ pub async fn run(mut motors: CarMotors) {
             log::error!("motor driver: {e:?}");
         }
 
+        let applied_us = now_us();
         let cmd = out.command();
         with_state(|s| {
+            s.drive_us = applied_us;
             s.left = cmd.left;
             s.right = cmd.right;
             s.max_duty = ctl.max_duty();

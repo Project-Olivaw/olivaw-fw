@@ -26,6 +26,18 @@ voice = ["olivaw-board-esp32/voice", "dep:olivaw-expression"]
 ## One animated OLED eye (olivaw-eyes, cyclops layout) on I2C0, GPIO32/33, run on the second core
 ## with the console (`eyes on|off`). Off by default.
 eyes = ["olivaw-board-esp32/eyes", "dep:olivaw-expression", "dep:eyes-esp"]
+## Telemetry for olivaw-twin (the simulator and the viewer): an MPU-6500 on GPIO21/26, the duties, the
+## battery and the events, over the USB cable and, together with `uplink`, over Wi-Fi. It only
+## reports. Off by default.
+twin = [
+    "olivaw-board-esp32/imu",
+    "dep:olivaw-report",
+    "dep:olivaw-wire",
+    "dep:olivaw-imu",
+    "embassy-net?/udp",
+]
+## This is POTRO: both motors turn one drivetrain and always get the same duty.
+potro = []
 
 [dependencies]
 esp-hal = { version = "1.1.2", features = ["esp32", "unstable", "log-04"] }
@@ -57,6 +69,9 @@ olivaw-board-esp32.workspace = true
 olivaw-lidar-pump = { workspace = true, optional = true }
 olivaw-expression = { workspace = true, optional = true }
 eyes-esp = { workspace = true, optional = true }
+olivaw-report = { workspace = true, optional = true }
+olivaw-wire = { workspace = true, optional = true }
+olivaw-imu = { workspace = true, optional = true }
 
 [lints.rust]
 unsafe_code = "deny"

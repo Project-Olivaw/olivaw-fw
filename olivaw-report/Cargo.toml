@@ -1,0 +1,18 @@
+[package]
+name = "olivaw-report"
+description = "What the robot tells the computer about itself: which numbers, in which units, and which events (olivaw-twin telemetry)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# Only the firmware's `twin` feature pulls this crate in.
+[dependencies]
+olivaw-proto.workspace = true
+olivaw-wire.workspace = true
+olivaw-imu.workspace = true
+
+[lints]
+workspace = true
