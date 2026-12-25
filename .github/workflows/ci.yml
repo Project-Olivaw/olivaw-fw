@@ -38,7 +38,6 @@ jobs:
   xtensa:
     name: esp32 firmware — clippy + release build
     runs-on: ubuntu-latest
-    container: espressif/idf-rust:esp32_latest
     steps:
       # The two repos this one builds against sit next to it, as on a developer's disk.
       - uses: actions/checkout@v4
@@ -52,6 +51,11 @@ jobs:
         with:
           repository: Project-Olivaw/olivaw-twin
           path: olivaw-twin
+      - uses: esp-rs/xtensa-toolchain@v1.7
+        with:
+          default: true
+          buildtargets: esp32
+          ldproxy: false
       - name: clippy (all features)
         working-directory: olivaw-fw/olivaw-car
         run: cargo clippy --features lidar,uplink -- -D warnings
